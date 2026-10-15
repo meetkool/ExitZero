@@ -4,6 +4,7 @@ import 'avatar_3d.dart';
 import 'camera_capability_card.dart';
 import 'camera_feed.dart';
 import 'clock_card.dart';
+import 'dsa_tracker_card.dart';
 import 'dual_camera_feed.dart';
 import 'globe_3d.dart';
 import 'music_player_card.dart';
@@ -183,6 +184,28 @@ class RemoteWidgetRenderer {
           // it arrives as config rather than a literal.
           baseUrl: _s(WidgetExpression.resolveValue(node['baseUrl'], ctx)),
           initialQuery: _s(WidgetExpression.resolveValue(node['query'], ctx)),
+        );
+      case 'dsaTracker':
+        return DsaTrackerCard(
+          height: _numeric(
+            WidgetExpression.resolveValue(node['size'], ctx),
+            260,
+          ),
+          accent: WidgetColors.resolve(node['color'], fallback: accent),
+          // Which sheet, and how hard you mean to push, is yours -- so it
+          // comes from config rather than being baked into the manifest.
+          sheetSize: _numeric(
+            WidgetExpression.resolveValue(node['sheetSize'], ctx),
+            455,
+          ).round(),
+          dailyTarget: _numeric(
+            WidgetExpression.resolveValue(node['dailyTarget'], ctx),
+            3,
+          ).round(),
+          minutesPerQuestion: _numeric(
+            WidgetExpression.resolveValue(node['minutesPerQuestion'], ctx),
+            50,
+          ).round(),
         );
       case 'videoPlayer':
         return VideoPlaylistCard(
