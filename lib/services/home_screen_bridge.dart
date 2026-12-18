@@ -95,9 +95,10 @@ class HomeScreenBridge {
 
     try {
       final config = await InstalledWidgetsStore.config(id);
-      // Cached data only. Publishing must not depend on the network: it
-      // runs when the app happens to be awake, and a slow fetch here would
-      // just leave the home screen stale for longer.
+      // Whatever the widget's own TTL says: cached inside refreshSeconds,
+      // a fetch past it. Never forced, because publishing runs whenever the
+      // app happens to be awake and should not turn that into a request
+      // storm. A fetch that fails leaves the previous numbers in place.
       final result = await WidgetDataService.load(manifest, config);
       final ctx = WidgetBindingContext(data: result.data, config: config);
 
