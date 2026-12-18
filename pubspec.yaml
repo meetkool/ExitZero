@@ -47,7 +47,11 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   flutter_background_service: ^5.1.0
   alarm: ^5.2.1
-  auto_start_flutter: ^0.7.0
+  # 0.7.x calls jcenter(), which Gradle 9 removed outright, so it cannot
+  # configure at all now. 1.6.0 uses mavenCentral and declares a namespace,
+  # and keeps the old top-level API working (deprecated), so main.dart does
+  # not have to change with it.
+  auto_start_flutter: ^1.6.0
   permission_handler: ^12.0.1
   # Range rather than a caret pin: CI resolves against whatever Flutter
   # stable ships, and this lets pub take 0.12.x where the SDK allows it and
