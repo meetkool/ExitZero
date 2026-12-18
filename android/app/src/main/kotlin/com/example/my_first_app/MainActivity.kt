@@ -94,6 +94,13 @@ class MainActivity : AudioServiceActivity() {
                         ),
                     )
 
+                    "homeWidgetRefresh" -> {
+                        // Dart has written new numbers; ask every placed
+                        // instance to redraw from them.
+                        HomeScreenWidget.refreshAll(applicationContext)
+                        result.success(true)
+                    }
+
                     "nextAlarm" -> result.success(media.nextAlarm())
 
                     "audioTracks" -> result.success(

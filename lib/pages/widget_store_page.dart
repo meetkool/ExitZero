@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/widget_manifest.dart';
 import '../services/builtin_widgets.dart';
+import '../services/home_screen_bridge.dart';
 import '../services/installed_widgets_store.dart';
 import '../services/widget_data_service.dart';
 import '../services/widget_registry_service.dart';
@@ -21,6 +22,12 @@ class WidgetStorePage extends StatefulWidget {
 class _WidgetStorePageState extends State<WidgetStorePage> {
   List<WidgetRegistryEntry> _entries = const [];
   Set<String> _installed = {};
+
+  /// Installed widgets that declare a home-screen face, and which one is
+  /// out there now. A widget with no face is never offered: a camera feed
+  /// has no headline, and the launcher could not draw one anyway.
+  Set<String> _homeCapable = {};
+  String? _homeChosen;
   Set<String> _hiddenBuiltIns = {};
   bool _loading = true;
   String? _error;
@@ -65,9 +72,16 @@ class _WidgetStorePageState extends State<WidgetStorePage> {
       if (changed) InstalledWidgetsStore.notifyChanged();
     }
 
+    final candidates = await HomeScreenBridge.candidates();
+    final chosen = await HomeScreenBridge.chosen();
+    // Push the latest numbers out while we are here and know they are fresh.
+    await HomeScreenBridge.publish();
+
     if (!mounted) return;
     setState(() {
       _entries = entries;
+      _homeCapable = candidates.map((c) => c.id).toSet();
+      _homeChosen = chosen;
       _installed = installed.toSet();
       _hiddenBuiltIns = hidden;
       _loading = false;
@@ -504,6 +518,10 @@ class _WidgetStorePageState extends State<WidgetStorePage> {
               ],
             ),
           ),
+          if (installed && _homeCapable.contains(entry.id)) ...[
+            const SizedBox(width: 6),
+            _homeButton(entry.id, accent),
+          ],
           const SizedBox(width: 10),
           GestureDetector(
             onTap: () => _toggle(entry),
@@ -536,6 +554,49 @@ class _WidgetStorePageState extends State<WidgetStorePage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Puts this widget on the Android home screen, or takes it off.
+  ///
+  /// One at a time: a placed widget reads whichever one is chosen, so
+  /// picking a second replaces the first rather than adding to it.
+  Widget _homeButton(String id, Color accent) {
+    final out = _homeChosen == id;
+    return GestureDetector(
+      onTap: () async {
+        await HomeScreenBridge.choose(out ? null : id);
+        if (!mounted) return;
+        setState(() => _homeChosen = out ? null : id);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              out
+                  ? 'Taken off the home screen.'
+                  : 'Ready. Now add the ExitZero widget to your home screen.',
+              style: const TextStyle(fontSize: 12),
+            ),
+            duration: const Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: out ? accent.withValues(alpha: 0.18) : Colors.transparent,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: out ? accent : Colors.white.withValues(alpha: 0.15),
+          ),
+        ),
+        child: Icon(
+          Icons.home_outlined,
+          size: 15,
+          color: out ? accent : Colors.white.withValues(alpha: 0.5),
+        ),
       ),
     );
   }

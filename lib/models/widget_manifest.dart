@@ -142,6 +142,55 @@ class WidgetDataSource {
   }
 }
 
+/// What a widget looks like on the Android home screen.
+///
+/// The launcher draws widgets itself, with RemoteViews, in its own process:
+/// no Flutter, no custom painting, no camera or video surface. So a widget
+/// cannot simply be mirrored out there -- it has to say what its headline
+/// is. Declaring that here keeps it a JSON decision, and a widget that
+/// cannot be reduced to a headline just leaves this out and stays off the
+/// home screen rather than appearing there broken.
+class WidgetHomeFace {
+  /// Small caption above the value, e.g. "FOLLOWERS".
+  final String title;
+
+  /// The headline itself. Bindings allowed, as anywhere else.
+  final String value;
+
+  /// A line under the value.
+  final String caption;
+
+  /// 0..1, or a binding that resolves to one. Empty hides the bar.
+  final String progress;
+
+  /// Same vocabulary as a component's: compact, percent, integer,
+  /// oneDecimal. Applied to [value] once it has resolved, so a price does
+  /// not arrive on the home screen as a raw decimal.
+  final String format;
+
+  const WidgetHomeFace({
+    required this.value,
+    this.title = '',
+    this.caption = '',
+    this.progress = '',
+    this.format = '',
+  });
+
+  static WidgetHomeFace? fromJson(dynamic v) {
+    if (v is! Map) return null;
+    final j = Map<String, dynamic>.from(v);
+    final value = _str(j['value']);
+    if (value.isEmpty) return null;
+    return WidgetHomeFace(
+      value: value,
+      title: _str(j['title']),
+      caption: _str(j['caption']),
+      progress: _str(j['progress']),
+      format: _str(j['format']),
+    );
+  }
+}
+
 /// Default size of the card in the bento grid.
 class WidgetLayoutSpec {
   final int span;
@@ -195,6 +244,9 @@ class WidgetManifest {
   final WidgetDataSource? data;
   final List<Map<String, dynamic>> body;
 
+  /// Optional: what this widget shows on the Android home screen.
+  final WidgetHomeFace? home;
+
   const WidgetManifest({
     required this.id,
     required this.name,
@@ -209,6 +261,7 @@ class WidgetManifest {
     this.config = const [],
     this.data,
     this.body = const [],
+    this.home,
   });
 
   /// Highest schema this build of the app knows how to render.
@@ -238,6 +291,7 @@ class WidgetManifest {
           : const [],
       data: WidgetDataSource.fromJson(j['data']),
       body: _mapList(j['body']),
+      home: WidgetHomeFace.fromJson(j['home']),
     );
   }
 }

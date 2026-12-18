@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis is clamped by the system to 30 minutes at best, so
+     it is a floor, not a schedule. The app pushes a refresh whenever it is
+     awake and has newer numbers. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_exitzero"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
